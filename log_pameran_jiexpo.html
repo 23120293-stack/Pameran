@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121417">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Log Pameran JIEXPO — PT Synergis Industrial Utama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --charcoal:#121417;
+    --graphite:#1b1f22;
+    --graphite-2:#242a2d;
+    --spark:#ff5a1f;
+    --spark-2:#ffb020;
+    --grad: linear-gradient(135deg, #ff5a1f 0%, #ffb020 100%);
+    --paper:#f3f2ec;
+    --steel:#8f9ba1;
+    --line:#2c3235;
+    --ok:#2fd58a;
+    --info:#38bdf8;
+    --danger:#ff6b6b;
+    --shadow: 0 8px 24px rgba(0,0,0,0.38);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    background:
+      radial-gradient(ellipse 65% 40% at 50% -10%, rgba(255,90,31,0.12), transparent 60%),
+      var(--charcoal);
+    color:var(--paper);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    padding-bottom:104px;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  h1, h2, .card-company, .btn-primary, .btn-secondary, .tab-btn, .stat-num, .section-title, label{
+    font-family:'Plus Jakarta Sans',sans-serif;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(18,20,23,0.92); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:16px 18px;
+  }
+  .header-inner{
+    max-width:520px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .header-top{display:flex; align-items:center; gap:12px; min-width:0;}
+  .header-icon{
+    width:40px; height:40px; border-radius:12px; background:var(--grad);
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    box-shadow:0 6px 16px rgba(255,90,31,0.35); flex-shrink:0;
+  }
+  header h1{font-size:16.5px; font-weight:800; letter-spacing:0.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  header .subtitle{font-size:11.5px; color:var(--steel); margin-top:2px; font-weight:500;}
+  .badge-offline{
+    font-size:10px; font-weight:700; padding:4px 8px; border-radius:8px;
+    background:rgba(47,213,138,0.14); color:var(--ok); border:1px solid rgba(47,213,138,0.25);
+    white-space:nowrap; flex-shrink:0;
+  }
+
+  /* ---------- Bottom Nav ---------- */
+  .bottom-nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    background:rgba(18,20,23,0.96); backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    display:flex; padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+    gap:6px;
+    max-width:520px; margin:0 auto;
+  }
+  .tab-btn{
+    flex:1; background:transparent; border:none; color:var(--steel);
+    font-size:11px; padding:9px 6px 7px; border-radius:14px; font-weight:700;
+    transition:all 0.2s; display:flex; flex-direction:column; align-items:center; gap:4px;
+    cursor:pointer; position:relative;
+  }
+  .tab-btn .tab-icon{font-size:18px; line-height:1;}
+  .tab-btn.active{color:var(--spark-2); background:rgba(255,90,31,0.12);}
+  .nav-badge{
+    position:absolute; top:5px; right:18%;
+    background:var(--spark); color:#121417; font-size:9.5px; font-weight:800;
+    padding:1px 5px; border-radius:999px; min-width:16px; text-align:center;
+  }
+
+  /* ---------- Main & Views ---------- */
+  main{max-width:520px; margin:0 auto; padding:18px 16px;}
+  .view{display:none; animation:fadeIn 0.18s ease-out;}
+  .view.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- Form Sections ---------- */
+  .form-section{
+    background:var(--graphite); border:1px solid var(--line); border-radius:18px;
+    padding:18px 16px; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .form-section-head{
+    display:flex; align-items:center; gap:9px; margin-bottom:16px;
+    padding-bottom:12px; border-bottom:1px solid var(--line);
+  }
+  .form-section-head .fs-icon{
+    width:30px; height:30px; border-radius:9px; background:var(--graphite-2);
+    display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0;
+  }
+  .form-section-head h2{
+    font-size:13px; font-weight:800; letter-spacing:0.03em; text-transform:uppercase; color:var(--paper);
+  }
+  .form-section .field:last-child{margin-bottom:0;}
+
+  .field{margin-bottom:15px; position:relative;}
+  .field label{display:block; font-size:12.5px; color:var(--steel); margin-bottom:7px; font-weight:600; letter-spacing:0.01em;}
+  .field input, .field textarea, .field select{
+    width:100%; background:var(--charcoal); border:1.5px solid var(--line); color:var(--paper);
+    padding:12px 14px; border-radius:12px; font-size:14.5px; font-family:inherit;
+    transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{
+    outline:none; border-color:var(--spark); box-shadow:0 0 0 3px rgba(255,90,31,0.16);
+  }
+  .field textarea{resize:vertical; min-height:76px; line-height:1.5;}
+  .req{color:var(--spark);}
+
+  /* Quick Day Pills */
+  .day-pills{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px;}
+  .day-pill{
+    background:var(--charcoal); border:1.5px solid var(--line); color:var(--steel);
+    padding:8px 4px; border-radius:10px; font-size:11.5px; font-weight:700; text-align:center;
+    cursor:pointer; transition:all 0.15s;
+  }
+  .day-pill.active{
+    background:rgba(255,90,31,0.15); border-color:var(--spark); color:var(--spark-2);
+  }
+
+  /* Autocomplete */
+  .suggest-box{
+    position:absolute; top:100%; left:0; right:0; z-index:25;
+    background:var(--graphite-2); border:1.5px solid var(--spark); border-top:none;
+    border-radius:0 0 12px 12px; max-height:180px; overflow-y:auto;
+    display:none; box-shadow:var(--shadow);
+  }
+  .suggest-box.show{display:block;}
+  .suggest-item{padding:11px 14px; font-size:13.5px; color:var(--paper); border-bottom:1px solid var(--line); cursor:pointer;}
+  .suggest-item:last-child{border-bottom:none;}
+  .suggest-item:active, .suggest-item:hover{background:var(--spark); color:#121417; font-weight:600;}
+
+  /* Chips */
+  .chip-group{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    padding:9px 13px; border:1.5px solid var(--line); border-radius:999px; font-size:12.5px;
+    color:var(--steel); background:var(--charcoal); font-weight:600; user-select:none;
+    transition:all 0.18s; cursor:pointer;
+  }
+  .chip.selected{
+    background:var(--grad); border-color:transparent; color:#121417; font-weight:700;
+    box-shadow:0 4px 12px rgba(255,90,31,0.28);
+  }
+
+  /* Priority Chips */
+  .prio-group{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;}
+  .prio-chip{
+    padding:10px 8px; border:1.5px solid var(--line); border-radius:12px; font-size:12px;
+    color:var(--steel); background:var(--charcoal); font-weight:700; text-align:center;
+    cursor:pointer; transition:all 0.18s; user-select:none;
+  }
+  .prio-chip.selected[data-val="Hot"]{
+    background:rgba(255,90,31,0.18); border-color:#ff5a1f; color:#ff8a5b;
+    box-shadow:0 4px 12px rgba(255,90,31,0.2);
+  }
+  .prio-chip.selected[data-val="Warm"]{
+    background:rgba(255,176,32,0.18); border-color:#ffb020; color:#ffd166;
+    box-shadow:0 4px 12px rgba(255,176,32,0.2);
+  }
+  .prio-chip.selected[data-val="Cold"]{
+    background:rgba(56,189,248,0.16); border-color:#38bdf8; color:#7dd3fc;
+    box-shadow:0 4px 12px rgba(56,189,248,0.18);
+  }
+
+  /* Buttons */
+  .btn-primary{
+    width:100%; background:var(--grad); color:#121417; border:none;
+    padding:15px; border-radius:14px; font-size:15px; font-weight:800;
+    margin-top:4px; letter-spacing:0.01em; cursor:pointer;
+    box-shadow:0 6px 18px rgba(255,90,31,0.32);
+    transition:transform 0.15s;
+  }
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-secondary{
+    width:100%; background:var(--graphite); color:var(--paper); border:1.5px solid var(--line);
+    padding:13px; border-radius:13px; font-size:13.5px; font-weight:700; margin-top:10px;
+    cursor:pointer; transition:background 0.15s;
+  }
+  .btn-secondary:active{background:var(--graphite-2);}
+  .btn-cancel-edit{
+    width:100%; background:transparent; color:var(--steel); border:1px dashed var(--line);
+    padding:11px; border-radius:12px; font-size:13px; font-weight:600; margin-top:10px;
+    cursor:pointer; display:none;
+  }
+
+  /* ---------- Stats Grid ---------- */
+  .stat-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:16px;}
+  .stat{
+    background:var(--graphite); border:1px solid var(--line); border-radius:16px;
+    padding:14px 12px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow);
+  }
+  .stat-icon{
+    width:38px; height:38px; border-radius:11px; background:var(--graphite-2);
+    display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+  }
+  .stat-num{font-size:20px; font-weight:800; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1.1;}
+  .stat-label{font-size:10.5px; color:var(--steel); margin-top:2px; text-transform:uppercase; letter-spacing:0.04em; font-weight:700;}
+
+  /* ---------- Filter Pills & Search ---------- */
+  .filter-scroll{
+    display:flex; gap:7px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px;
+    scrollbar-width:none;
+  }
+  .filter-scroll::-webkit-scrollbar{display:none;}
+  .filter-pill{
+    padding:7px 13px; border-radius:999px; border:1.5px solid var(--line);
+    background:var(--graphite); color:var(--steel); font-size:12px; font-weight:700;
+    white-space:nowrap; cursor:pointer; transition:all 0.15s;
+  }
+  .filter-pill.active{background:var(--grad); border-color:transparent; color:#121417;}
+
+  .search-bar{margin-bottom:14px; position:relative;}
+  .search-bar input{
+    width:100%; background:var(--graphite); border:1.5px solid var(--line); color:var(--paper);
+    padding:12px 14px 12px 38px; border-radius:12px; font-size:14px;
+  }
+  .search-bar input:focus{outline:none; border-color:var(--spark);}
+  .search-bar::before{
+    content:'🔍'; position:absolute; left:13px; top:50%; transform:translateY(-50%);
+    font-size:14px; opacity:0.65;
+  }
+
+  /* ---------- Visitor Cards ---------- */
+  .card{
+    background:var(--graphite); border:1px solid var(--line); border-radius:16px;
+    padding:15px; margin-bottom:12px; box-shadow:var(--shadow);
+  }
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:10px;}
+  .card-identity{display:flex; align-items:flex-start; gap:11px; min-width:0;}
+  .card-avatar{
+    width:40px; height:40px; border-radius:11px; background:var(--grad); color:#121417;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px;
+    flex-shrink:0; box-shadow:0 4px 10px rgba(255,90,31,0.28);
+  }
+  .card-company{font-size:15px; font-weight:800; letter-spacing:0.005em; line-height:1.3; word-break:break-word;}
+  .card-pic{font-size:13px; color:var(--paper); font-weight:600; margin-top:2px;}
+  .card-sub{font-size:11.5px; color:var(--steel); margin-top:2px;}
+  .card-badges{display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0;}
+  .card-date{font-size:10.5px; color:var(--steel); font-family:'Inter',monospace; white-space:nowrap; background:var(--graphite-2); padding:3px 8px; border-radius:7px;}
+
+  .prio-badge{
+    font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .prio-Hot{background:rgba(255,90,31,0.2); color:#ff8a5b; border:1px solid rgba(255,90,31,0.4);}
+  .prio-Warm{background:rgba(255,176,32,0.2); color:#ffd166; border:1px solid rgba(255,176,32,0.4);}
+  .prio-Cold{background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.35);}
+
+  .card-body{padding-left:51px;}
+  .card-row{font-size:13px; color:var(--steel); margin-top:5px; line-height:1.5;}
+  .card-row b{color:var(--paper); font-weight:600;}
+
+  .card-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;}
+  .card-tag{font-size:11px; background:var(--graphite-2); color:var(--spark-2); padding:4px 9px; border-radius:7px; font-weight:700; border:1px solid rgba(255,176,32,0.2);}
+
+  /* Inline Status Selector */
+  .status-bar{
+    margin-top:11px; display:flex; align-items:center; gap:8px;
+    background:var(--charcoal); padding:7px 10px; border-radius:10px; border:1px solid var(--line);
+  }
+  .status-bar span{font-size:11px; color:var(--steel); font-weight:700; white-space:nowrap;}
+  .status-select{
+    flex:1; background:transparent; border:none; color:var(--ok);
+    font-size:12px; font-weight:700; font-family:'Plus Jakarta Sans',sans-serif; cursor:pointer;
+  }
+  .status-select option{background:var(--graphite); color:var(--paper);}
+  .status-select.pending{color:var(--spark-2);}
+
+  /* Card Quick Actions */
+  .card-actions{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:12px;}
+  .card-actions button{
+    background:var(--graphite-2); border:1px solid var(--line); color:var(--paper);
+    padding:9px 4px; border-radius:10px; font-size:11.5px; font-weight:700;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;
+    transition:transform 0.1s;
+  }
+  .card-actions button:active{transform:scale(0.96);}
+  .card-actions .btn-wa{background:rgba(47,213,138,0.14); border-color:rgba(47,213,138,0.35); color:var(--ok);}
+  .card-actions .btn-mail{background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.35); color:var(--info);}
+  .card-actions .del{color:var(--danger);}
+
+  /* Empty State */
+  .empty{text-align:center; color:var(--steel); font-size:13.5px; padding:54px 20px; line-height:1.6;}
+  .empty .empty-icon{font-size:36px; margin-bottom:10px; opacity:0.6;}
+
+  /* Toast & Custom Modal */
+  .toast{
+    position:fixed; bottom:92px; left:50%; transform:translateX(-50%);
+    background:var(--ok); color:#0e1a14; padding:12px 20px; border-radius:12px;
+    font-size:13px; font-weight:800; opacity:0; transition:opacity 0.25s;
+    pointer-events:none; z-index:60; box-shadow:var(--shadow); text-align:center; max-width:90%;
+  }
+  .toast.show{opacity:1;}
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,0.72); backdrop-filter:blur(4px);
+    z-index:70; display:none; align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-backdrop.show{display:flex;}
+  .modal-box{
+    background:var(--graphite); border:1px solid var(--line); border-radius:18px;
+    padding:20px; max-width:360px; width:100%; box-shadow:var(--shadow);
+  }
+  .modal-title{font-size:16px; font-weight:800; margin-bottom:8px;}
+  .modal-desc{font-size:13.5px; color:var(--steel); line-height:1.5; margin-bottom:18px;}
+  .modal-btns{display:flex; gap:10px;}
+  .modal-btns button{flex:1; padding:11px; border-radius:11px; font-weight:700; font-size:13.5px; border:none; cursor:pointer;}
+  .modal-cancel{background:var(--graphite-2); color:var(--paper);}
+  .modal-confirm{background:var(--danger); color:#121417;}
+
+  @media (max-width: 380px){
+    .card-body{padding-left:0; margin-top:8px;}
+    .card-actions{grid-template-columns:repeat(2, 1fr);}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="header-icon">⚡</div>
+      <div>
+        <h1>Log Pameran JIEXPO</h1>
+        <div class="subtitle">Synergis Industrial Utama • 2–5 Des 2026</div>
+      </div>
+    </div>
+    <div class="badge-offline" id="net-badge">● Siap Offline</div>
+  </div>
+</header>
+
+<nav class="bottom-nav">
+  <button class="tab-btn active" data-view="form">
+    <span class="tab-icon">📝</span>Catat Pengunjung
+  </button>
+  <button class="tab-btn" data-view="followup">
+    <span class="tab-icon">🚀</span>Follow Up
+    <span class="nav-badge" id="badge-fu" style="display:none;">0</span>
+  </button>
+  <button class="tab-btn" data-view="data">
+    <span class="tab-icon">📊</span>Data & Export
+  </button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: CATAT PENGUNJUNG ==================== -->
+  <div class="view active" id="view-form">
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">🏢</div>
+        <h2>Data Pengunjung & Perusahaan</h2>
+      </div>
+      <div class="field">
+        <label>Hari / Tanggal Pameran <span class="req">*</span></label>
+        <div class="day-pills" id="day-pills">
+          <div class="day-pill" data-date="2026-12-02">Hari 1<br>2 Des</div>
+          <div class="day-pill" data-date="2026-12-03">Hari 2<br>3 Des</div>
+          <div class="day-pill" data-date="2026-12-04">Hari 3<br>4 Des</div>
+          <div class="day-pill" data-date="2026-12-05">Hari 4<br>5 Des</div>
+        </div>
+        <input type="date" id="f-tanggal">
+      </div>
+      <div class="field">
+        <label>Nama Perusahaan <span class="req">*</span></label>
+        <input type="text" id="f-perusahaan" autocomplete="off" placeholder="PT / CV ...">
+        <div class="suggest-box" id="sg-perusahaan"></div>
+      </div>
+      <div class="field">
+        <label>Kota / Daerah Asal Perusahaan</label>
+        <input type="text" id="f-kota" autocomplete="off" placeholder="Cth: Cikarang, Surabaya, Tangerang">
+        <div class="suggest-box" id="sg-kota"></div>
+      </div>
+      <div class="field">
+        <label>Bidang Usaha</label>
+        <input type="text" id="f-bidang" autocomplete="off" placeholder="Cth: Fabrikasi sheet metal, karoseri, panel listrik">
+        <div class="suggest-box" id="sg-bidang"></div>
+      </div>
+      <div class="field">
+        <label>Mesin yang Sudah Dimiliki Saat Ini</label>
+        <input type="text" id="f-mesineksisting" autocomplete="off" placeholder="Cth: Fiber laser 3kW, CNC Bending, Las MIG">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">👤</div>
+        <h2>Kontak PIC</h2>
+      </div>
+      <div class="field">
+        <label>Nama PIC / Pengunjung <span class="req">*</span></label>
+        <input type="text" id="f-pic" autocomplete="off" placeholder="Nama lengkap pengunjung booth">
+        <div class="suggest-box" id="sg-pic"></div>
+      </div>
+      <div class="field">
+        <label>Jabatan</label>
+        <input type="text" id="f-jabatan" list="jabatan-list" autocomplete="off" placeholder="Pilih atau ketik jabatan (Owner, Purchasing, dll.)">
+        <datalist id="jabatan-list">
+          <option value="Owner / Direktur">
+          <option value="Purchasing / Procurement">
+          <option value="Engineering / R&D">
+          <option value="Produksi / Plant Manager">
+          <option value="Maintenance">
+          <option value="Staff / Lainnya">
+        </datalist>
+      </div>
+      <div class="field">
+        <label>No. HP / WhatsApp</label>
+        <input type="tel" id="f-hp" placeholder="08xxxxxxxxxx">
+      </div>
+      <div class="field">
+        <label>Email Perusahaan</label>
+        <input type="email" id="f-email" placeholder="nama@perusahaan.com">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-head">
+        <div class="fs-icon">🎯</div>
+        <h2>Kebutuhan & Kualifikasi Leads</h2>
+      </div>
+      <div class="field">
+        <label>Produk yang Diminati (Bisa pilih lebih dari satu)</label>
+        <div class="chip-group" id="chip-kebutuhan">
+          <div class="chip" data-val="Plate Laser Cutting">Plate Laser Cutting</div>
+          <div class="chip" data-val="Tube Laser Cutting">Tube Laser Cutting</div>
+          <div class="chip" data-val="Welding Megmeet">Welding Megmeet</div>
+          <div class="chip" data-val="Bending Machine">Bending Machine</div>
+          <div class="chip" data-val="Shearing">Shearing</div>
+          <div class="chip" data-val="Sparepart/Service">Sparepart/Service</div>
+          <div class="chip" data-val="Belum Jelas">Belum Jelas</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tingkat Prioritas / Suhu Lead</label>
+        <div class="prio-group" id="chip-prioritas">
+          <div class="prio-chip" data-val="Hot">🔥 Hot<br><span style="font-size:10px;font-weight:500;">Segera Quotation</span></div>
+          <div class="prio-chip selected" data-val="Warm">🌤️ Warm<br><span style="font-size:10px;font-weight:500;">Tertarik</span></div>
+          <div class="prio-chip" data-val="Cold">❄️ Cold<br><span style="font-size:10px;font-weight:500;">Tanya-tanya</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Status Follow Up</label>
+        <select id="f-status">
+          <option value="Belum Follow Up">Belum Follow Up</option>
+          <option value="Sudah Dikirim Katalog/Penawaran">Sudah Dikirim Katalog/Penawaran</option>
+          <option value="Jadwal Demo/Visit">Jadwal Demo/Visit</option>
+          <option value="Deal">Deal</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Catatan Kebutuhan Spesifik</label>
+        <textarea id="f-catatan" placeholder="Cth: Potong plat mild steel 10mm & SS 5mm, minta penawaran Bodor 6kW meja 3015, target beli Q1 2027..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btn-save">Simpan Data Pengunjung</button>
+    <button class="btn-cancel-edit" id="btn-cancel-edit">Batal Edit</button>
+  </div>
+
+  <!-- ==================== TAB 2: FOLLOW UP ==================== -->
+  <div class="view" id="view-followup">
+    <div class="filter-scroll" id="fu-prio-filters">
+      <button class="filter-pill active" data-prio="ALL">Semua Prospek</button>
+      <button class="filter-pill" data-prio="PENDING">⏳ Belum Follow Up</button>
+      <button class="filter-pill" data-prio="Hot">🔥 Hot Leads</button>
+      <button class="filter-pill" data-prio="Warm">🌤️ Warm</button>
+      <button class="filter-pill" data-prio="Cold">❄️ Cold</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="fu-search" placeholder="Cari PIC, perusahaan, atau mesin...">
+    </div>
+    <div id="fu-list-container"></div>
+  </div>
+
+  <!-- ==================== TAB 3: DATA & EXPORT ==================== -->
+  <div class="view" id="view-data">
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-icon">👥</div>
+        <div>
+          <div class="stat-num" id="stat-total">0</div>
+          <div class="stat-label">Total Pengunjung</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">🔥</div>
+        <div>
+          <div class="stat-num" id="stat-hot">0</div>
+          <div class="stat-label">Hot Leads</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">✅</div>
+        <div>
+          <div class="stat-num" id="stat-done">0</div>
+          <div class="stat-label">Sudah Follow Up</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">📅</div>
+        <div>
+          <div class="stat-num" id="stat-today">0</div>
+          <div class="stat-label">Hari Ini</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-scroll" id="data-day-filters">
+      <button class="filter-pill active" data-day="ALL">Semua Hari</button>
+      <button class="filter-pill" data-day="2026-12-02">Hari 1 (2 Des)</button>
+      <button class="filter-pill" data-day="2026-12-03">Hari 2 (3 Des)</button>
+      <button class="filter-pill" data-day="2026-12-04">Hari 3 (4 Des)</button>
+      <button class="filter-pill" data-day="2026-12-05">Hari 4 (5 Des)</button>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="data-search" placeholder="Cari perusahaan, kota, PIC, atau produk...">
+    </div>
+
+    <div id="data-list-container"></div>
+
+    <button class="btn-primary" id="btn-export" style="margin-top:8px;">⬇ Export ke Excel (.xlsx)</button>
+
+    <!-- Sinkronisasi Google Sheets -->
+    <div class="form-section" style="margin-top:20px;">
+      <div class="form-section-head">
+        <div class="fs-icon">🔗</div>
+        <h2>Sinkron Google Sheets</h2>
+        <span id="sync-status" style="margin-left:auto; font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:7px; background:var(--graphite-2); color:var(--steel); white-space:nowrap;">Belum tersambung</span>
+      </div>
+      <div class="field">
+        <label>Web App URL dari Google Apps Script</label>
+        <input type="text" id="sync-url-input" placeholder="https://script.google.com/macros/s/...">
+      </div>
+      <button class="btn-secondary" id="btn-save-sync" style="margin-top:0;">Simpan Koneksi</button>
+      <button class="btn-secondary" id="btn-pull-sync">⬇ Tarik Data dari Google Sheets</button>
+    </div>
+  </div>
+</main>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">Tersimpan!</div>
+
+<!-- Custom Confirmation Modal (Pengganti confirm()) -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal-box">
+    <div class="modal-title">Hapus Data Pengunjung?</div>
+    <div class="modal-desc" id="confirm-desc">Data yang dihapus tidak dapat dikembalikan dari perangkat ini.</div>
+    <div class="modal-btns">
+      <button class="modal-cancel" id="modal-btn-cancel">Batal</button>
+      <button class="modal-confirm" id="modal-btn-ok">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'jiexpo2026:visitors';
+const SYNC_URL_KEY = 'jiexpo2026:sheetsUrl';
+
+let records = [];
+let editingId = null;
+let kebutuhanSelected = [];
+let prioritasSelected = 'Warm';
+let fuFilterPrio = 'ALL';
+let dataFilterDay = 'ALL';
+let pendingDeleteId = null;
+
+const $ = id => document.getElementById(id);
+
+// ---------- Date Helpers ----------
+function todayStr(){
+  const d = new Date();
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().slice(0,10);
+}
+
+function defaultExpoDate(){
+  const t = todayStr();
+  const expoDates = ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'];
+  return expoDates.includes(t) ? t : t;
+}
+
+function formatDate(str){
+  if(!str) return '';
+  const parts = str.split('-');
+  if(parts.length !== 3) return str;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function getExpoDayLabel(str){
+  const map = {
+    '2026-12-02': 'Hari 1 • 2 Des',
+    '2026-12-03': 'Hari 2 • 3 Des',
+    '2026-12-04': 'Hari 3 • 4 Des',
+    '2026-12-05': 'Hari 4 • 5 Des'
+  };
+  return map[str] || formatDate(str);
+}
+
+function syncDayPills(dateVal){
+  document.querySelectorAll('#day-pills .day-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.date === dateVal);
+  });
+}
+
+document.querySelectorAll('#day-pills .day-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    $('f-tanggal').value = pill.dataset.date;
+    syncDayPills(pill.dataset.date);
+  });
+});
+
+$('f-tanggal').addEventListener('change', (e) => {
+  syncDayPills(e.target.value);
+});
+
+// ---------- Network Status Indicator ----------
+function updateNetBadge(){
+  const badge = $('net-badge');
+  if(navigator.onLine){
+    badge.textContent = '● Online';
+    badge.style.color = 'var(--ok)';
+    badge.style.background = 'rgba(47,213,138,0.14)';
+  }else{
+    badge.textContent = '● Mode Offline';
+    badge.style.color = 'var(--spark-2)';
+    badge.style.background = 'rgba(255,176,32,0.16)';
+  }
+}
+window.addEventListener('online', updateNetBadge);
+window.addEventListener('offline', updateNetBadge);
+
+// ---------- Storage ----------
+function loadRecords(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    records = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    console.error('Gagal membaca localStorage', e);
+    records = [];
+  }
+  refreshAllViews();
+}
+
+function saveRecords(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  }catch(e){
+    console.error('Gagal menyimpan ke localStorage', e);
+    showToast('Gagal menyimpan — memori perangkat penuh', true);
+  }
+}
+
+// ---------- Navigation Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    $('view-' + btn.dataset.view).classList.add('active');
+    refreshAllViews();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// ---------- Chips & Priority Selection ----------
+document.querySelectorAll('#chip-kebutuhan .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const val = chip.dataset.val;
+    if(kebutuhanSelected.includes(val)){
+      kebutuhanSelected = kebutuhanSelected.filter(v => v !== val);
+      chip.classList.remove('selected');
+    }else{
+      kebutuhanSelected.push(val);
+      chip.classList.add('selected');
+    }
+  });
+});
+
+document.querySelectorAll('#chip-prioritas .prio-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    prioritasSelected = chip.dataset.val;
+    document.querySelectorAll('#chip-prioritas .prio-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+  });
+});
+
+// ---------- Autocomplete ----------
+const autocompleteFields = [
+  { input: 'f-perusahaan', box: 'sg-perusahaan', key: 'perusahaan' },
+  { input: 'f-kota', box: 'sg-kota', key: 'kota' },
+  { input: 'f-bidang', box: 'sg-bidang', key: 'bidang' },
+  { input: 'f-pic', box: 'sg-pic', key: 'pic' }
+];
+
+function getUniqueValues(key){
+  const vals = records.map(r => r[key]).filter(v => v && v.trim().length > 0);
+  return [...new Set(vals)];
+}
+
+autocompleteFields.forEach(cfg => {
+  const input = $(cfg.input);
+  const box = $(cfg.box);
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    const all = getUniqueValues(cfg.key);
+    const matches = q ? all.filter(v => v.toLowerCase().includes(q)) : all;
+    if(matches.length === 0){
+      box.classList.remove('show');
+      return;
+    }
+    box.innerHTML = matches.slice(0, 6).map(v => `<div class="suggest-item">${escapeHtml(v)}</div>`).join('');
+    box.classList.add('show');
+  });
+
+  input.addEventListener('focus', () => {
+    input.dispatchEvent(new Event('input'));
+  });
+
+  box.addEventListener('click', (e) => {
+    if(e.target.classList.contains('suggest-item')){
+      input.value = e.target.textContent;
+      box.classList.remove('show');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if(!input.contains(e.target) && !box.contains(e.target)){
+      box.classList.remove('show');
+    }
+  });
+});
+
+function escapeHtml(str){
+  if(!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ---------- Save & Edit Visitor ----------
+$('btn-save').addEventListener('click', () => {
+  const tanggal = $('f-tanggal').value;
+  const perusahaan = $('f-perusahaan').value.trim();
+  const pic = $('f-pic').value.trim();
+
+  if(!tanggal || !perusahaan || !pic){
+    showToast('Tanggal, Nama Perusahaan, dan Nama PIC wajib diisi!', true);
+    return;
+  }
+
+  const record = {
+    id: editingId || (Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+    tanggal,
+    perusahaan,
+    kota: $('f-kota').value.trim(),
+    bidang: $('f-bidang').value.trim(),
+    mesineksisting: $('f-mesineksisting').value.trim(),
+    pic,
+    jabatan: $('f-jabatan').value.trim(),
+    hp: $('f-hp').value.trim(),
+    email: $('f-email').value.trim(),
+    kebutuhan: [...kebutuhanSelected],
+    prioritas: prioritasSelected,
+    status: $('f-status').value,
+    catatan: $('f-catatan').value.trim(),
+    updatedAt: new Date().toISOString()
+  };
+
+  if(editingId){
+    const idx = records.findIndex(r => r.id === editingId);
+    if(idx > -1) records[idx] = record;
+    editingId = null;
+    $('btn-save').textContent = 'Simpan Data Pengunjung';
+    $('btn-cancel-edit').style.display = 'none';
+    showToast('Data pengunjung diperbarui!');
+  }else{
+    records.unshift(record);
+    showToast('Pengunjung tersimpan!' + (getSyncUrl() ? ' Sinkron ke Sheets...' : ''));
+  }
+
+  saveRecords();
+  pushToSheets(record);
+  clearForm();
+  refreshAllViews();
+});
+
+$('btn-cancel-edit').addEventListener('click', () => {
+  editingId = null;
+  $('btn-save').textContent = 'Simpan Data Pengunjung';
+  $('btn-cancel-edit').style.display = 'none';
+  clearForm();
+  showToast('Edit dibatalkan');
+});
+
+function clearForm(){
+  ['f-perusahaan', 'f-kota', 'f-bidang', 'f-mesineksisting', 'f-pic', 'f-jabatan', 'f-hp', 'f-email', 'f-catatan'].forEach(id => {
+    $(id).value = '';
+  });
+  const defDate = defaultExpoDate();
+  $('f-tanggal').value = defDate;
+  syncDayPills(defDate);
+  $('f-status').value = 'Belum Follow Up';
+
+  kebutuhanSelected = [];
+  document.querySelectorAll('#chip-kebutuhan .chip').forEach(c => c.classList.remove('selected'));
+
+  prioritasSelected = 'Warm';
+  document.querySelectorAll('#chip-prioritas .prio-chip').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === 'Warm');
+  });
+}
+
+function editRecord(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+
+  editingId = id;
+  $('f-tanggal').value = r.tanggal;
+  syncDayPills(r.tanggal);
+  $('f-perusahaan').value = r.perusahaan || '';
+  $('f-kota').value = r.kota || '';
+  $('f-bidang').value = r.bidang || '';
+  $('f-mesineksisting').value = r.mesineksisting || '';
+  $('f-pic').value = r.pic || '';
+  $('f-jabatan').value = r.jabatan || '';
+  $('f-hp').value = r.hp || '';
+  $('f-email').value = r.email || '';
+  $('f-status').value = r.status || 'Belum Follow Up';
+  $('f-catatan').value = r.catatan || '';
+
+  kebutuhanSelected = [...(r.kebutuhan || [])];
+  document.querySelectorAll('#chip-kebutuhan .chip').forEach(c => {
+    c.classList.toggle('selected', kebutuhanSelected.includes(c.dataset.val));
+  });
+
+  prioritasSelected = r.prioritas || 'Warm';
+  document.querySelectorAll('#chip-prioritas .prio-chip').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === prioritasSelected);
+  });
+
+  $('btn-save').textContent = 'Update Data Pengunjung';
+  $('btn-cancel-edit').style.display = 'block';
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelector('[data-view="form"]').classList.add('active');
+  $('view-form').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---------- Delete Modal ----------
+function requestDelete(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  pendingDeleteId = id;
+  $('confirm-desc').textContent = `Hapus data kunjungan dari ${r.pic} (${r.perusahaan})?`;
+  $('confirm-modal').classList.add('show');
+}
+
+$('modal-btn-cancel').addEventListener('click', () => {
+  pendingDeleteId = null;
+  $('confirm-modal').classList.remove('show');
+});
+
+$('modal-btn-ok').addEventListener('click', () => {
+  if(pendingDeleteId){
+    records = records.filter(r => r.id !== pendingDeleteId);
+    saveRecords();
+    refreshAllViews();
+    showToast('Data berhasil dihapus');
+  }
+  pendingDeleteId = null;
+  $('confirm-modal').classList.remove('show');
+});
+
+// ---------- Quick Status Update ----------
+function updateRecordStatus(id, newStatus){
+  const idx = records.findIndex(r => r.id === id);
+  if(idx === -1) return;
+  records[idx].status = newStatus;
+  records[idx].updatedAt = new Date().toISOString();
+  saveRecords();
+  pushToSheets(records[idx]);
+  refreshAllViews();
+  showToast(`Status diubah: ${newStatus}`);
+}
+
+// ---------- WhatsApp & Email Follow-Up Builders ----------
+function formatPhoneWA(raw){
+  if(!raw) return '';
+  let digits = raw.replace(/\D/g, '');
+  if(digits.startsWith('0')){
+    digits = '62' + digits.slice(1);
+  }else if(digits.startsWith('8')){
+    digits = '62' + digits;
+  }
+  return digits;
+}
+
+function openWhatsApp(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  const phone = formatPhoneWA(r.hp);
+  if(!phone){
+    showToast('Nomor HP/WhatsApp pengunjung belum diisi', true);
+    return;
+  }
+  const produkText = (r.kebutuhan && r.kebutuhan.length > 0 && !r.kebutuhan.includes('Belum Jelas'))
+    ? r.kebutuhan.join(', ')
+    : 'mesin laser cutting / welding / bending';
+
+  const msg = `Halo Bapak/Ibu *${r.pic}* dari *${r.perusahaan}*,\n\nPerkenalkan saya *Sholih* dari *PT Synergis Industrial Utama*. Terima kasih banyak sudah menyempatkan waktu berkunjung ke booth kami di pameran *Manufacturing Indonesia Series (JIEXPO Kemayoran)*.\n\nTerkait ketertarikan Bapak/Ibu mengenai *${produkText}*, apakah ada detail spesifikasi atau katalog & penawaran resmi yang bisa saya bantu kirimkan?\n\nTerima kasih dan sukses selalu untuk *${r.perusahaan}*. 🙏`;
+
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+function openEmail(id){
+  const r = records.find(x => x.id === id);
+  if(!r) return;
+  if(!r.email){
+    showToast('Alamat email pengunjung belum diisi', true);
+    return;
+  }
+  const produkText = (r.kebutuhan && r.kebutuhan.length > 0 && !r.kebutuhan.includes('Belum Jelas'))
+    ? r.kebutuhan.join(', ')
+    : 'Mesin Industri (Bodor Laser / Megmeet Welding / Bending)';
+
+  const subject = `Follow Up Kunjungan Booth PT Synergis Industrial Utama - JIEXPO (${r.perusahaan})`;
+  const body = `Halo Bapak/Ibu ${r.pic},\n\nTerima kasih telah berkunjung ke booth PT Synergis Industrial Utama pada pameran Manufacturing Indonesia Series 2026 di JIEXPO Kemayoran.\n\nMenindaklanjuti diskusi kita di booth mengenai kebutuhan ${produkText} untuk ${r.perusahaan}, berikut kami sampaikan informasi awal dan kami siap membantu apabila dibutuhkan katalog teknis maupun penawaran harga (quotation).\n\nSilakan membalas email ini atau menghubungi kami melalui WhatsApp apabila ada spesifikasi material/kapasitas tambahan yang ingin didiskusikan.\n\nHormat kami,\nSholih\nPT Synergis Industrial Utama\n(Bodor Laser • Megmeet Welding • Bending • Shearing)`;
+
+  const mailto = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = mailto;
+}
+
+// ---------- Card HTML Renderer ----------
+function buildCardHtml(r){
+  const initial = (r.perusahaan || '?').trim().charAt(0).toUpperCase();
+  const prio = r.prioritas || 'Warm';
+  const prioEmoji = prio === 'Hot' ? '🔥 Hot' : (prio === 'Cold' ? '❄️ Cold' : '🌤️ Warm');
+  const statusVal = r.status || 'Belum Follow Up';
+  const isPending = statusVal === 'Belum Follow Up';
+
+  const statusOptions = [
+    'Belum Follow Up',
+    'Sudah Dikirim Katalog/Penawaran',
+    'Jadwal Demo/Visit',
+    'Deal'
+  ].map(opt => `<option value="${opt}" ${opt === statusVal ? 'selected' : ''}>${opt}</option>`).join('');
+
+  return `
+    <div class="card" data-id="${r.id}">
+      <div class="card-top">
+        <div class="card-identity">
+          <div class="card-avatar">${escapeHtml(initial)}</div>
+          <div>
+            <div class="card-company">${escapeHtml(r.perusahaan)}</div>
+            <div class="card-pic">👤 ${escapeHtml(r.pic)}${r.jabatan ? ` <span style="color:var(--steel);font-weight:500;">(${escapeHtml(r.jabatan)})</span>` : ''}</div>
+            <div class="card-sub">${r.kota ? `📍 ${escapeHtml(r.kota)}` : '📍 Kota belum diisi'}${r.bidang ? ' • ' + escapeHtml(r.bidang) : ''}</div>
+          </div>
+        </div>
+        <div class="card-badges">
+          <span class="prio-badge prio-${prio}">${prioEmoji}</span>
+          <span class="card-date">${getExpoDayLabel(r.tanggal)}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        ${r.hp || r.email ? `<div class="card-row">📞 ${escapeHtml(r.hp || '-')}${r.email ? ' &nbsp;|&nbsp; ✉️ ' + escapeHtml(r.email) : ''}</div>` : ''}
+        ${r.mesineksisting ? `<div class="card-row"><b>Mesin Eksisting:</b> ${escapeHtml(r.mesineksisting)}</div>` : ''}
+        ${r.catatan ? `<div class="card-row"><b>Catatan:</b> ${escapeHtml(r.catatan)}</div>` : ''}
+        ${r.kebutuhan && r.kebutuhan.length ? `<div class="card-tags">${r.kebutuhan.map(k => `<span class="card-tag">${escapeHtml(k)}</span>`).join('')}</div>` : ''}
+
+        <div class="status-bar">
+          <span>Status:</span>
+          <select class="status-select ${isPending ? 'pending' : ''}" data-id="${r.id}">
+            ${statusOptions}
+          </select>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn-wa" data-action="wa" data-id="${r.id}">💬 WA</button>
+          <button class="btn-mail" data-action="mail" data-id="${r.id}">✉️ Email</button>
+          <button data-action="edit" data-id="${r.id}">✏️ Edit</button>
+          <button class="del" data-action="del" data-id="${r.id}">🗑️ Hapus</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function attachCardEvents(container){
+  container.querySelectorAll('.status-select').forEach(sel => {
+    sel.addEventListener('change', (e) => {
+      updateRecordStatus(e.target.dataset.id, e.target.value);
+    });
+  });
+  container.querySelectorAll('.card-actions button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = btn.dataset.id;
+      const act = btn.dataset.action;
+      if(act === 'wa') openWhatsApp(id);
+      else if(act === 'mail') openEmail(id);
+      else if(act === 'edit') editRecord(id);
+      else if(act === 'del') requestDelete(id);
+    });
+  });
+}
+
+// ---------- Render Follow Up View ----------
+function renderFollowUpView(){
+  const container = $('fu-list-container');
+  const q = $('fu-search').value.trim().toLowerCase();
+
+  const prioWeight = { 'Hot': 1, 'Warm': 2, 'Cold': 3 };
+  let filtered = [...records].sort((a, b) => {
+    const aDone = a.status && a.status !== 'Belum Follow Up' ? 1 : 0;
+    const bDone = b.status && b.status !== 'Belum Follow Up' ? 1 : 0;
+    if(aDone !== bDone) return aDone - bDone;
+    return (prioWeight[a.prioritas] || 2) - (prioWeight[b.prioritas] || 2);
+  });
+
+  if(fuFilterPrio === 'PENDING'){
+    filtered = filtered.filter(r => !r.status || r.status === 'Belum Follow Up');
+  }else if(fuFilterPrio !== 'ALL'){
+    filtered = filtered.filter(r => r.prioritas === fuFilterPrio);
+  }
+
+  if(q){
+    filtered = filtered.filter(r =>
+      (r.perusahaan || '').toLowerCase().includes(q) ||
+      (r.pic || '').toLowerCase().includes(q) ||
+      (r.kota || '').toLowerCase().includes(q) ||
+      (r.kebutuhan || []).join(' ').toLowerCase().includes(q)
+    );
+  }
+
+  if(filtered.length === 0){
+    container.innerHTML = `<div class="empty"><div class="empty-icon">🎯</div>Tidak ada daftar prospek yang cocok dengan filter ini.<br>Catat pengunjung baru di tab pertama untuk mulai membangun daftar follow-up.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(buildCardHtml).join('');
+  attachCardEvents(container);
+}
+
+document.querySelectorAll('#fu-prio-filters .filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#fu-prio-filters .filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    fuFilterPrio = pill.dataset.prio;
+    renderFollowUpView();
+  });
+});
+
+$('fu-search').addEventListener('input', renderFollowUpView);
+
+// ---------- Render Data & Export View ----------
+function renderDataView(){
+  const container = $('data-list-container');
+  const q = $('data-search').value.trim().toLowerCase();
+
+  let filtered = [...records];
+  if(dataFilterDay !== 'ALL'){
+    filtered = filtered.filter(r => r.tanggal === dataFilterDay);
+  }
+
+  if(q){
+    filtered = filtered.filter(r =>
+      (r.perusahaan || '').toLowerCase().includes(q) ||
+      (r.pic || '').toLowerCase().includes(q) ||
+      (r.kota || '').toLowerCase().includes(q) ||
+      (r.bidang || '').toLowerCase().includes(q) ||
+      (r.kebutuhan || []).join(' ').toLowerCase().includes(q)
+    );
+  }
+
+  if(filtered.length === 0){
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div>Belum ada data pengunjung pada filter ini.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(buildCardHtml).join('');
+  attachCardEvents(container);
+}
+
+document.querySelectorAll('#data-day-filters .filter-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#data-day-filters .filter-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    dataFilterDay = pill.dataset.day;
+    renderDataView();
+  });
+});
+
+$('data-search').addEventListener('input', renderDataView);
+
+// ---------- Refresh All Stats & Views ----------
+function refreshAllViews(){
+  const total = records.length;
+  const hot = records.filter(r => r.prioritas === 'Hot').length;
+  const done = records.filter(r => r.status && r.status !== 'Belum Follow Up').length;
+  const todayCount = records.filter(r => r.tanggal === todayStr()).length;
+  const pendingCount = records.filter(r => !r.status || r.status === 'Belum Follow Up').length;
+
+  $('stat-total').textContent = total;
+  $('stat-hot').textContent = hot;
+  $('stat-done').textContent = done;
+  $('stat-today').textContent = todayCount;
+
+  const badgeFu = $('badge-fu');
+  if(pendingCount > 0){
+    badgeFu.style.display = 'inline-block';
+    badgeFu.textContent = pendingCount;
+  }else{
+    badgeFu.style.display = 'none';
+  }
+
+  renderFollowUpView();
+  renderDataView();
+}
+
+// ---------- Export Excel (.xlsx) ----------
+$('btn-export').addEventListener('click', () => {
+  if(records.length === 0){
+    showToast('Belum ada data pengunjung untuk di-export', true);
+    return;
+  }
+
+  const headers = [
+    'Tanggal Pameran',
+    'Nama Perusahaan',
+    'Kota / Daerah',
+    'Bidang Usaha',
+    'Mesin Eksisting',
+    'Nama PIC',
+    'Jabatan',
+    'No. HP / WA',
+    'Email',
+    'Produk Diminati',
+    'Prioritas Lead',
+    'Status Follow Up',
+    'Catatan Kebutuhan Spesifik'
+  ];
+
+  const rows = records.map(r => [
+    formatDate(r.tanggal),
+    r.perusahaan || '',
+    r.kota || '',
+    r.bidang || '',
+    r.mesineksisting || '',
+    r.pic || '',
+    r.jabatan || '',
+    r.hp || '',
+    r.email || '',
+    (r.kebutuhan || []).join(', '),
+    r.prioritas || 'Warm',
+    r.status || 'Belum Follow Up',
+    r.catatan || ''
+  ]);
+
+  const wsData = [headers, ...rows];
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  ws['!cols'] = headers.map((h, i) => {
+    const maxLen = Math.max(h.length, ...rows.map(r => (r[i] || '').toString().length));
+    return { wch: Math.min(Math.max(maxLen + 3, 14), 42) };
+  });
+
+  ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+  ws['!autofilter'] = { ref: ws['!ref'] };
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Pengunjung JIEXPO 2026');
+  XLSX.writeFile(wb, `Log-Pameran-JIEXPO-Synergis-${todayStr()}.xlsx`);
+
+  showToast('File Excel (.xlsx) berhasil diunduh!');
+});
+
+// ---------- Google Sheets Sync ----------
+function getSyncUrl(){
+  return localStorage.getItem(SYNC_URL_KEY) || '';
+}
+
+function updateSyncStatus(){
+  const url = getSyncUrl();
+  const badge = $('sync-status');
+  $('sync-url-input').value = url;
+  if(url){
+    badge.textContent = 'Tersambung';
+    badge.style.background = 'rgba(47,213,138,0.15)';
+    badge.style.color = 'var(--ok)';
+  }else{
+    badge.textContent = 'Belum tersambung';
+    badge.style.background = 'var(--graphite-2)';
+    badge.style.color = 'var(--steel)';
+  }
+}
+
+$('btn-save-sync').addEventListener('click', () => {
+  const url = $('sync-url-input').value.trim();
+  if(url && !url.startsWith('https://script.google.com/')){
+    showToast('URL harus berupa link Google Apps Script yang valid', true);
+    return;
+  }
+  localStorage.setItem(SYNC_URL_KEY, url);
+  updateSyncStatus();
+  showToast(url ? 'Terhubung ke Google Sheets!' : 'Koneksi Sheets dihapus');
+});
+
+async function pushToSheets(record){
+  const url = getSyncUrl();
+  if(!url || !navigator.onLine) return;
+  try{
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(record)
+    });
+  }catch(e){
+    console.error('Gagal sync ke Sheets', e);
+  }
+}
+
+async function pullFromSheets(){
+  const url = getSyncUrl();
+  if(!url){
+    showToast('Simpan URL Apps Script terlebih dahulu', true);
+    return;
+  }
+  if(!navigator.onLine){
+    showToast('Perangkat sedang offline — tidak bisa menarik data', true);
+    return;
+  }
+  showToast('Menarik data dari Google Sheets...');
+  try{
+    const res = await fetch(url, { method: 'GET' });
+    const data = await res.json();
+    const sheetRecords = data.records || [];
+
+    if(sheetRecords.length === 0){
+      showToast('Tidak ada data ditemukan di Sheets', true);
+      return;
+    }
+
+    const localIds = new Set(records.map(r => r.id));
+    let added = 0;
+    sheetRecords.forEach(r => {
+      if(r && r.id && !localIds.has(r.id)){
+        records.push(r);
+        added++;
+      }
+    });
+
+    records.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+    saveRecords();
+    refreshAllViews();
+    showToast(`Berhasil menarik ${added} data baru dari Sheets`);
+  }catch(e){
+    console.error('Gagal tarik data dari Sheets', e);
+    showToast('Gagal menarik data — periksa izin Web App Sheets', true);
+  }
+}
+
+$('btn-pull-sync').addEventListener('click', pullFromSheets);
+
+// ---------- Toast Helper ----------
+let toastTimeout;
+function showToast(msg, isError = false){
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.background = isError ? 'var(--danger)' : 'var(--ok)';
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ---------- App Init ----------
+window.addEventListener('DOMContentLoaded', () => {
+  const initDate = defaultExpoDate();
+  $('f-tanggal').value = initDate;
+  syncDayPills(initDate);
+  updateNetBadge();
+  updateSyncStatus();
+  loadRecords();
+});
+</script>
+</body>
+</html>
